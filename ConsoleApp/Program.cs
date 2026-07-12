@@ -1,9 +1,14 @@
 ﻿using ConsoleApp;
 
-using var context = new ConsoleDbContext();
+//using var context = new ConsoleDbContext();
 
 
+var gen = new ImageTextMarker();
+var path = "C:\\Users\\USER\\Documents\\myLocalVsCode";
+gen.MarkTextInImage(path + "\\using1.png", path + "\\using2.png", "EtudiantService");
 
+
+return;
 var etudiant = new Etudiant()
 {
     ID = 2,
