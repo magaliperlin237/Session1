@@ -2,18 +2,20 @@
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using SixLabors.ImageSharp.Drawing.Processing;
+using SixLabors.Fonts;
 
 public class ImageTextMarker
 {
-    public void MarkTextInImage(string imagePath, string outputPath, string textToFind)
+    public void MarkTextInImage(string imagePath, string outputPath, string textToFind, string watermarkText = "")
     {
-        // Chemin absolu vers tessdata (corrige l'erreur précédente)
+        // Chemin absolu vers tessdata
         string tessDataPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tessdata");
 
         using (var engine = new TesseractEngine(tessDataPath, "fra+eng", EngineMode.Default))
         {
             engine.SetVariable("load_system_dawg", false);
             engine.SetVariable("load_freq_dawg", false);
+
             // Charger l'image pour Tesseract
             using (var img = Pix.LoadFromFile(imagePath))
             {
@@ -22,6 +24,29 @@ public class ImageTextMarker
                     // Charger l'image pour dessiner avec ImageSharp
                     using (var image = Image.Load(imagePath))
                     {
+                        // --- AJOUT DU TEXTE EN ARRIÈRE-PLAN ---
+                        if (!string.IsNullOrEmpty(watermarkText))
+                        {
+                            // 1. Définir la police. Ici on utilise Arial, taille 72. 
+                            // (Si Arial n'est pas dispo sur ton OS, utilise SystemFonts.Families.First())
+                            Font font = SystemFonts.CreateFont("Arial", 72, FontStyle.Bold);
+
+                            // 2. Définir la couleur : Gris avec 40% d'opacité (0.4f)
+                            Color watermarkColor = Color.Gray.WithAlpha(0.4f);
+
+                            // 3. Configurer les options de texte pour le centrer parfaitement
+                            var textOptions = new RichTextOptions(font)
+                            {
+                                Origin = new PointF(image.Width / 2f, image.Height / 2f),
+                                HorizontalAlignment = HorizontalAlignment.Center,
+                                VerticalAlignment = VerticalAlignment.Center
+                            };
+
+                            // 4. Dessiner le texte
+                            image.Mutate(ctx => ctx.DrawText(textOptions, watermarkText, watermarkColor));
+                        }
+                        // --------------------------------------
+
                         using (var iter = page.GetIterator())
                         {
                             iter.Begin();
